@@ -1,0 +1,13 @@
+{
+  "xray_448_minus_xray_224": {
+    "delta_macro_f1_b_minus_a": -0.010349802535441635,
+    "paired_group_bootstrap_95_ci": [
+      -0.04806140025711238,
+      0.016875660234244295
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  }
+}

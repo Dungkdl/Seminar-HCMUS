@@ -1,0 +1,293 @@
+{
+  "interpretation": "OOF model disagreement, not ground truth visual sufficiency or clinical dependency.",
+  "weights": {
+    "confidence": {
+      "all": {
+        "cases": 4225,
+        "mean": 0.8904055402405868,
+        "zero_fraction": 0.0,
+        "effective_cases": 4058.39280300347
+      },
+      "by_class": {
+        "Caries": {
+          "cases": 329,
+          "mean": 0.6909331768117053,
+          "zero_fraction": 0.0,
+          "effective_cases": 301.89114581969056
+        },
+        "Gingivitis": {
+          "cases": 1283,
+          "mean": 0.9572398087891023,
+          "zero_fraction": 0.0,
+          "effective_cases": 1261.775049963875
+        },
+        "Malocclusion": {
+          "cases": 1715,
+          "mean": 0.9620850477552275,
+          "zero_fraction": 0.0,
+          "effective_cases": 1700.3564245128973
+        },
+        "Pulpitis": {
+          "cases": 200,
+          "mean": 0.6063255751132965,
+          "zero_fraction": 0.0,
+          "effective_cases": 177.86136443928268
+        },
+        "Tooth Loss": {
+          "cases": 144,
+          "mean": 0.7586430758237839,
+          "zero_fraction": 0.0,
+          "effective_cases": 131.885307817727
+        },
+        "Tooth Structure Loss": {
+          "cases": 554,
+          "mean": 0.7689930375947849,
+          "zero_fraction": 0.0,
+          "effective_cases": 523.9981992237051
+        }
+      },
+      "by_teacher_stratum": {
+        "both_correct": {
+          "cases": 3314,
+          "mean": 0.951566878308283,
+          "zero_fraction": 0.0,
+          "effective_cases": 3276.7027613571477
+        },
+        "multimodal_only_correct": {
+          "cases": 452,
+          "mean": 0.7598318512988301,
+          "zero_fraction": 0.0,
+          "effective_cases": 420.45270536311835
+        },
+        "visual_only_correct": {
+          "cases": 115,
+          "mean": 0.5590159229610278,
+          "zero_fraction": 0.0,
+          "effective_cases": 106.40414655006579
+        },
+        "both_wrong": {
+          "cases": 344,
+          "mean": 0.5835463513815126,
+          "zero_fraction": 0.0,
+          "effective_cases": 303.2331198037667
+        }
+      }
+    },
+    "correctness": {
+      "all": {
+        "cases": 4225,
+        "mean": 0.8913609467455621,
+        "zero_fraction": 0.10863905325443787,
+        "effective_cases": 3766.0
+      },
+      "by_class": {
+        "Caries": {
+          "cases": 329,
+          "mean": 0.5896656534954408,
+          "zero_fraction": 0.41033434650455924,
+          "effective_cases": 194.0
+        },
+        "Gingivitis": {
+          "cases": 1283,
+          "mean": 0.9579111457521434,
+          "zero_fraction": 0.042088854247856584,
+          "effective_cases": 1229.0
+        },
+        "Malocclusion": {
+          "cases": 1715,
+          "mean": 0.9842565597667638,
+          "zero_fraction": 0.01574344023323615,
+          "effective_cases": 1688.0
+        },
+        "Pulpitis": {
+          "cases": 200,
+          "mean": 0.475,
+          "zero_fraction": 0.525,
+          "effective_cases": 95.0
+        },
+        "Tooth Loss": {
+          "cases": 144,
+          "mean": 0.6666666666666666,
+          "zero_fraction": 0.3333333333333333,
+          "effective_cases": 96.0
+        },
+        "Tooth Structure Loss": {
+          "cases": 554,
+          "mean": 0.8375451263537906,
+          "zero_fraction": 0.1624548736462094,
+          "effective_cases": 464.0
+        }
+      },
+      "by_teacher_stratum": {
+        "both_correct": {
+          "cases": 3314,
+          "mean": 1.0,
+          "zero_fraction": 0.0,
+          "effective_cases": 3314.0
+        },
+        "multimodal_only_correct": {
+          "cases": 452,
+          "mean": 1.0,
+          "zero_fraction": 0.0,
+          "effective_cases": 452.0
+        },
+        "visual_only_correct": {
+          "cases": 115,
+          "mean": 0.0,
+          "zero_fraction": 1.0,
+          "effective_cases": 0.0
+        },
+        "both_wrong": {
+          "cases": 344,
+          "mean": 0.0,
+          "zero_fraction": 1.0,
+          "effective_cases": 0.0
+        }
+      }
+    },
+    "support_weight": {
+      "all": {
+        "cases": 4225,
+        "mean": 0.7661648913688913,
+        "zero_fraction": 0.0,
+        "effective_cases": 3679.8947673696284
+      },
+      "by_class": {
+        "Caries": {
+          "cases": 329,
+          "mean": 0.3446894280363361,
+          "zero_fraction": 0.0,
+          "effective_cases": 211.58173379439856
+        },
+        "Gingivitis": {
+          "cases": 1283,
+          "mean": 0.8343551978526966,
+          "zero_fraction": 0.0,
+          "effective_cases": 1198.5493068566334
+        },
+        "Malocclusion": {
+          "cases": 1715,
+          "mean": 0.9158837200036549,
+          "zero_fraction": 0.0,
+          "effective_cases": 1659.044182584696
+        },
+        "Pulpitis": {
+          "cases": 200,
+          "mean": 0.4068902764096856,
+          "zero_fraction": 0.0,
+          "effective_cases": 134.27920406366238
+        },
+        "Tooth Loss": {
+          "cases": 144,
+          "mean": 0.22332308907061815,
+          "zero_fraction": 0.0,
+          "effective_cases": 109.74053911034017
+        },
+        "Tooth Structure Loss": {
+          "cases": 554,
+          "mean": 0.6658645585744174,
+          "zero_fraction": 0.0,
+          "effective_cases": 477.9051958767338
+        }
+      },
+      "by_teacher_stratum": {
+        "both_correct": {
+          "cases": 3314,
+          "mean": 0.9019191653687477,
+          "zero_fraction": 0.0,
+          "effective_cases": 3255.0828223950657
+        },
+        "multimodal_only_correct": {
+          "cases": 452,
+          "mean": 0.22323866785231944,
+          "zero_fraction": 0.0,
+          "effective_cases": 373.0596692622096
+        },
+        "visual_only_correct": {
+          "cases": 115,
+          "mean": 0.6888366668120675,
+          "zero_fraction": 0.0,
+          "effective_cases": 106.00712603183304
+        },
+        "both_wrong": {
+          "cases": 344,
+          "mean": 0.19757691118866205,
+          "zero_fraction": 0.0,
+          "effective_cases": 281.51391102252853
+        }
+      }
+    },
+    "reliability": {
+      "all": {
+        "cases": 4225,
+        "mean": 0.695503064600321,
+        "zero_fraction": 0.10863905325443787,
+        "effective_cases": 3352.618191586532
+      },
+      "by_class": {
+        "Caries": {
+          "cases": 329,
+          "mean": 0.20288201230139355,
+          "zero_fraction": 0.41033434650455924,
+          "effective_cases": 117.06021544733554
+        },
+        "Gingivitis": {
+          "cases": 1283,
+          "mean": 0.7950178468026459,
+          "zero_fraction": 0.042088854247856584,
+          "effective_cases": 1148.4887383395285
+        },
+        "Malocclusion": {
+          "cases": 1715,
+          "mean": 0.8805490397764016,
+          "zero_fraction": 0.01574344023323615,
+          "effective_cases": 1625.9056943823678
+        },
+        "Pulpitis": {
+          "cases": 200,
+          "mean": 0.20049081955105066,
+          "zero_fraction": 0.525,
+          "effective_cases": 58.56095828927892
+        },
+        "Tooth Loss": {
+          "cases": 144,
+          "mean": 0.13926976445751885,
+          "zero_fraction": 0.3333333333333333,
+          "effective_cases": 69.4044897865088
+        },
+        "Tooth Structure Loss": {
+          "cases": 554,
+          "mean": 0.5080320491566447,
+          "zero_fraction": 0.1624548736462094,
+          "effective_cases": 404.7651337724915
+        }
+      },
+      "by_teacher_stratum": {
+        "both_correct": {
+          "cases": 3314,
+          "mean": 0.8636121278112742,
+          "zero_fraction": 0.0,
+          "effective_cases": 3201.3163896604397
+        },
+        "multimodal_only_correct": {
+          "cases": 452,
+          "mean": 0.16922534595087038,
+          "zero_fraction": 0.0,
+          "effective_cases": 346.86866519335393
+        },
+        "visual_only_correct": {
+          "cases": 115,
+          "mean": 0.0,
+          "zero_fraction": 1.0,
+          "effective_cases": 0.0
+        },
+        "both_wrong": {
+          "cases": 344,
+          "mean": 0.0,
+          "zero_fraction": 1.0,
+          "effective_cases": 0.0
+        }
+      }
+    }
+  }
+}

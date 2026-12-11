@@ -1,0 +1,1202 @@
+{
+  "teacher_multimodal/2026": {
+    "cases": 429,
+    "accuracy": 0.9393939393939394,
+    "macro_f1": 0.7798988204252334,
+    "balanced_accuracy_observed_classes": 0.7903439153439153,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.8461538461538461,
+      "Gingivitis": 1.0,
+      "Malocclusion": 0.9793103448275862,
+      "Pulpitis": 0.5416666666666666,
+      "Tooth Loss": 0.8571428571428571,
+      "Tooth Structure Loss": 0.75
+    },
+    "per_class_f1": {
+      "Caries": 0.8148148148148148,
+      "Gingivitis": 0.9586776859504132,
+      "Malocclusion": 0.9895470383275261,
+      "Pulpitis": 0.6842105263157894,
+      "Tooth Loss": 0.8571428571428571,
+      "Tooth Structure Loss": 0.375
+    },
+    "per_class_recall": {
+      "Caries": 0.7857142857142857,
+      "Gingivitis": 0.9206349206349206,
+      "Malocclusion": 1.0,
+      "Pulpitis": 0.9285714285714286,
+      "Tooth Loss": 0.8571428571428571,
+      "Tooth Structure Loss": 0.25
+    },
+    "per_class_auroc": {
+      "Caries": 0.9598867970960994,
+      "Gingivitis": 0.9974412351461531,
+      "Malocclusion": 0.99356483729966,
+      "Pulpitis": 0.9796901893287435,
+      "Tooth Loss": 0.9944922547332186,
+      "Tooth Structure Loss": 0.9524380495603517
+    },
+    "macro_auroc_defined_classes": 0.979585560527371,
+    "brier_multiclass": 0.10883699714538271,
+    "ece_10_bins": 0.02958257034386227,
+    "confusion_matrix": [
+      [
+        33,
+        0,
+        2,
+        6,
+        0,
+        1
+      ],
+      [
+        1,
+        58,
+        1,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        284,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        13,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        1,
+        0,
+        12,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        3,
+        1,
+        3
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "ce/2026": {
+    "cases": 429,
+    "accuracy": 0.8275058275058275,
+    "macro_f1": 0.5783984234434991,
+    "balanced_accuracy_observed_classes": 0.5570366644310306,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.56,
+      "Gingivitis": 0.6891891891891891,
+      "Malocclusion": 0.9069767441860465,
+      "Pulpitis": 0.5,
+      "Tooth Loss": 0.75,
+      "Tooth Structure Loss": 0.6666666666666666
+    },
+    "per_class_f1": {
+      "Caries": 0.41791044776119407,
+      "Gingivitis": 0.7445255474452555,
+      "Malocclusion": 0.9333333333333333,
+      "Pulpitis": 0.5625000000000001,
+      "Tooth Loss": 0.5454545454545454,
+      "Tooth Structure Loss": 0.26666666666666666
+    },
+    "per_class_recall": {
+      "Caries": 0.3333333333333333,
+      "Gingivitis": 0.8095238095238095,
+      "Malocclusion": 0.9612676056338029,
+      "Pulpitis": 0.6428571428571429,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.16666666666666666
+    },
+    "per_class_auroc": {
+      "Caries": 0.7732865756121571,
+      "Gingivitis": 0.9439240176945094,
+      "Malocclusion": 0.9446211753278291,
+      "Pulpitis": 0.9433734939759036,
+      "Tooth Loss": 0.9054216867469879,
+      "Tooth Structure Loss": 0.8361310951239009
+    },
+    "macro_auroc_defined_classes": 0.8911263407468814,
+    "brier_multiclass": 0.2848555578576732,
+    "ece_10_bins": 0.06623059379193055,
+    "confusion_matrix": [
+      [
+        14,
+        5,
+        16,
+        6,
+        0,
+        1
+      ],
+      [
+        0,
+        51,
+        11,
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        8,
+        273,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        1,
+        0,
+        9,
+        0,
+        0
+      ],
+      [
+        2,
+        4,
+        1,
+        1,
+        6,
+        0
+      ],
+      [
+        2,
+        5,
+        0,
+        1,
+        2,
+        2
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_vanilla/2026": {
+    "cases": 429,
+    "accuracy": 0.8344988344988346,
+    "macro_f1": 0.5455561580479725,
+    "balanced_accuracy_observed_classes": 0.5411543334078545,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.65,
+      "Gingivitis": 0.8363636363636363,
+      "Malocclusion": 0.8730650154798761,
+      "Pulpitis": 0.5882352941176471,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.41935483870967744,
+      "Gingivitis": 0.7796610169491525,
+      "Malocclusion": 0.9291598023064249,
+      "Pulpitis": 0.6451612903225806,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.7301587301587301,
+      "Malocclusion": 0.9929577464788732,
+      "Pulpitis": 0.7142857142857143,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8485295927156393,
+      "Gingivitis": 0.9260560326134096,
+      "Malocclusion": 0.9472680913064595,
+      "Pulpitis": 0.9598967297762478,
+      "Tooth Loss": 0.9040447504302926,
+      "Tooth Structure Loss": 0.9218625099920065
+    },
+    "macro_auroc_defined_classes": 0.9179429511390094,
+    "brier_multiclass": 0.27711823804145136,
+    "ece_10_bins": 0.1049003504511916,
+    "confusion_matrix": [
+      [
+        13,
+        3,
+        19,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        46,
+        15,
+        0,
+        2,
+        0
+      ],
+      [
+        1,
+        0,
+        282,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        10,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        4,
+        0,
+        7,
+        0
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_correctness/2026": {
+    "cases": 429,
+    "accuracy": 0.8391608391608392,
+    "macro_f1": 0.5486385768087524,
+    "balanced_accuracy_observed_classes": 0.5371860794396006,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.6190476190476191,
+      "Gingivitis": 0.8305084745762712,
+      "Malocclusion": 0.8757763975155279,
+      "Pulpitis": 0.5882352941176471,
+      "Tooth Loss": 0.6,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.41269841269841273,
+      "Gingivitis": 0.8032786885245902,
+      "Malocclusion": 0.9306930693069306,
+      "Pulpitis": 0.6451612903225806,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.7777777777777778,
+      "Malocclusion": 0.9929577464788732,
+      "Pulpitis": 0.7142857142857143,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8495139657930357,
+      "Gingivitis": 0.9265764593633447,
+      "Malocclusion": 0.9475352112676055,
+      "Pulpitis": 0.9623924268502582,
+      "Tooth Loss": 0.909552495697074,
+      "Tooth Structure Loss": 0.9150679456434851
+    },
+    "macro_auroc_defined_classes": 0.9184397507691338,
+    "brier_multiclass": 0.27920125263380235,
+    "ece_10_bins": 0.10807586133063257,
+    "confusion_matrix": [
+      [
+        13,
+        3,
+        19,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        49,
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        282,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        10,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        4,
+        0,
+        6,
+        0
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "teacher_multimodal/2027": {
+    "cases": 429,
+    "accuracy": 0.9370629370629371,
+    "macro_f1": 0.7955818534437394,
+    "balanced_accuracy_observed_classes": 0.775206796333557,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.7333333333333333,
+      "Gingivitis": 1.0,
+      "Malocclusion": 0.9792387543252595,
+      "Pulpitis": 0.5882352941176471,
+      "Tooth Loss": 1.0,
+      "Tooth Structure Loss": 0.7142857142857143
+    },
+    "per_class_f1": {
+      "Caries": 0.7586206896551724,
+      "Gingivitis": 0.975609756097561,
+      "Malocclusion": 0.987783595113438,
+      "Pulpitis": 0.6451612903225806,
+      "Tooth Loss": 0.88,
+      "Tooth Structure Loss": 0.5263157894736842
+    },
+    "per_class_recall": {
+      "Caries": 0.7857142857142857,
+      "Gingivitis": 0.9523809523809523,
+      "Malocclusion": 0.9964788732394366,
+      "Pulpitis": 0.7142857142857143,
+      "Tooth Loss": 0.7857142857142857,
+      "Tooth Structure Loss": 0.4166666666666667
+    },
+    "per_class_auroc": {
+      "Caries": 0.9706533776301218,
+      "Gingivitis": 0.9974412351461532,
+      "Malocclusion": 0.9942447790189413,
+      "Pulpitis": 0.9779690189328744,
+      "Tooth Loss": 0.9931153184165233,
+      "Tooth Structure Loss": 0.9328537170263789
+    },
+    "macro_auroc_defined_classes": 0.9777129076951656,
+    "brier_multiclass": 0.10474360471493396,
+    "ece_10_bins": 0.02734050425616177,
+    "confusion_matrix": [
+      [
+        33,
+        0,
+        2,
+        6,
+        0,
+        1
+      ],
+      [
+        1,
+        60,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        283,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        10,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        0,
+        11,
+        0
+      ],
+      [
+        4,
+        0,
+        2,
+        1,
+        0,
+        5
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "ce/2027": {
+    "cases": 429,
+    "accuracy": 0.8344988344988346,
+    "macro_f1": 0.5931640510866776,
+    "balanced_accuracy_observed_classes": 0.5626164393770027,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.5652173913043478,
+      "Gingivitis": 0.765625,
+      "Malocclusion": 0.8881789137380192,
+      "Pulpitis": 0.5294117647058824,
+      "Tooth Loss": 0.7777777777777778,
+      "Tooth Structure Loss": 0.6666666666666666
+    },
+    "per_class_f1": {
+      "Caries": 0.39999999999999997,
+      "Gingivitis": 0.7716535433070867,
+      "Malocclusion": 0.9313232830820771,
+      "Pulpitis": 0.5806451612903226,
+      "Tooth Loss": 0.6086956521739131,
+      "Tooth Structure Loss": 0.26666666666666666
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.7777777777777778,
+      "Malocclusion": 0.9788732394366197,
+      "Pulpitis": 0.6428571428571429,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.16666666666666666
+    },
+    "per_class_auroc": {
+      "Caries": 0.7852836224929248,
+      "Gingivitis": 0.9392835458409229,
+      "Malocclusion": 0.9443054881010199,
+      "Pulpitis": 0.9461273666092943,
+      "Tooth Loss": 0.9081755593803785,
+      "Tooth Structure Loss": 0.8703037569944044
+    },
+    "macro_auroc_defined_classes": 0.8989132232364909,
+    "brier_multiclass": 0.27398612309828446,
+    "ece_10_bins": 0.06827302468128688,
+    "confusion_matrix": [
+      [
+        13,
+        4,
+        18,
+        6,
+        0,
+        1
+      ],
+      [
+        1,
+        49,
+        13,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        3,
+        278,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        9,
+        0,
+        0
+      ],
+      [
+        1,
+        3,
+        2,
+        1,
+        7,
+        0
+      ],
+      [
+        2,
+        4,
+        1,
+        1,
+        2,
+        2
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_vanilla/2027": {
+    "cases": 429,
+    "accuracy": 0.8368298368298368,
+    "macro_f1": 0.5437069802567699,
+    "balanced_accuracy_observed_classes": 0.5407165213503241,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.65,
+      "Gingivitis": 0.7611940298507462,
+      "Malocclusion": 0.8885350318471338,
+      "Pulpitis": 0.5882352941176471,
+      "Tooth Loss": 0.5454545454545454,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.41935483870967744,
+      "Gingivitis": 0.7846153846153846,
+      "Malocclusion": 0.9331103678929766,
+      "Pulpitis": 0.6451612903225806,
+      "Tooth Loss": 0.4799999999999999,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.8095238095238095,
+      "Malocclusion": 0.9823943661971831,
+      "Pulpitis": 0.7142857142857143,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8051556539928633,
+      "Gingivitis": 0.9269234105299679,
+      "Malocclusion": 0.9461631860126274,
+      "Pulpitis": 0.9591222030981067,
+      "Tooth Loss": 0.9085197934595525,
+      "Tooth Structure Loss": 0.8840927258193446
+    },
+    "macro_auroc_defined_classes": 0.9049961621520771,
+    "brier_multiclass": 0.2754252002796705,
+    "ece_10_bins": 0.08444734039284413,
+    "confusion_matrix": [
+      [
+        13,
+        4,
+        17,
+        6,
+        2,
+        0
+      ],
+      [
+        0,
+        51,
+        12,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4,
+        279,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        1,
+        10,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        3,
+        0,
+        6,
+        0
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_correctness/2027": {
+    "cases": 429,
+    "accuracy": 0.8368298368298368,
+    "macro_f1": 0.5394659712967768,
+    "balanced_accuracy_observed_classes": 0.5252813175348386,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.6190476190476191,
+      "Gingivitis": 0.8032786885245902,
+      "Malocclusion": 0.88125,
+      "Pulpitis": 0.5625,
+      "Tooth Loss": 0.6,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.41269841269841273,
+      "Gingivitis": 0.7903225806451613,
+      "Malocclusion": 0.9337748344370862,
+      "Pulpitis": 0.6000000000000001,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.7777777777777778,
+      "Malocclusion": 0.9929577464788732,
+      "Pulpitis": 0.6428571428571429,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8327796234772978,
+      "Gingivitis": 0.927877526238182,
+      "Malocclusion": 0.9479237493929094,
+      "Pulpitis": 0.9629948364888125,
+      "Tooth Loss": 0.9004302925989673,
+      "Tooth Structure Loss": 0.9272581934452437
+    },
+    "macro_auroc_defined_classes": 0.9165440369402355,
+    "brier_multiclass": 0.2788466778355968,
+    "ece_10_bins": 0.10445779520314884,
+    "confusion_matrix": [
+      [
+        13,
+        4,
+        18,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        49,
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        282,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        1,
+        9,
+        0,
+        0
+      ],
+      [
+        1,
+        3,
+        3,
+        0,
+        6,
+        1
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "teacher_multimodal/2028": {
+    "cases": 429,
+    "accuracy": 0.9393939393939394,
+    "macro_f1": 0.7946996524226858,
+    "balanced_accuracy_observed_classes": 0.7937253148520754,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.8378378378378378,
+      "Gingivitis": 1.0,
+      "Malocclusion": 0.9758620689655172,
+      "Pulpitis": 0.6470588235294118,
+      "Tooth Loss": 0.8,
+      "Tooth Structure Loss": 0.5555555555555556
+    },
+    "per_class_f1": {
+      "Caries": 0.7848101265822786,
+      "Gingivitis": 0.9838709677419354,
+      "Malocclusion": 0.9860627177700348,
+      "Pulpitis": 0.7096774193548386,
+      "Tooth Loss": 0.8275862068965518,
+      "Tooth Structure Loss": 0.4761904761904762
+    },
+    "per_class_recall": {
+      "Caries": 0.7380952380952381,
+      "Gingivitis": 0.9682539682539683,
+      "Malocclusion": 0.9964788732394366,
+      "Pulpitis": 0.7857142857142857,
+      "Tooth Loss": 0.8571428571428571,
+      "Tooth Structure Loss": 0.4166666666666667
+    },
+    "per_class_auroc": {
+      "Caries": 0.9827734711455641,
+      "Gingivitis": 0.9978749241044322,
+      "Malocclusion": 0.9942447790189413,
+      "Pulpitis": 0.9841652323580035,
+      "Tooth Loss": 0.9886402753872633,
+      "Tooth Structure Loss": 0.9608313349320543
+    },
+    "macro_auroc_defined_classes": 0.9847550028243764,
+    "brier_multiclass": 0.10454185005137952,
+    "ece_10_bins": 0.038632971979243515,
+    "confusion_matrix": [
+      [
+        31,
+        0,
+        2,
+        6,
+        0,
+        3
+      ],
+      [
+        0,
+        61,
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        283,
+        0,
+        1,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        11,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        12,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        0,
+        2,
+        5
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "ce/2028": {
+    "cases": 429,
+    "accuracy": 0.8391608391608392,
+    "macro_f1": 0.5478100338045009,
+    "balanced_accuracy_observed_classes": 0.5385088307623519,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.6666666666666666,
+      "Gingivitis": 0.8571428571428571,
+      "Malocclusion": 0.8757763975155279,
+      "Pulpitis": 0.5555555555555556,
+      "Tooth Loss": 0.5454545454545454,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.4444444444444444,
+      "Gingivitis": 0.8067226890756302,
+      "Malocclusion": 0.9306930693069306,
+      "Pulpitis": 0.6250000000000001,
+      "Tooth Loss": 0.4799999999999999,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.3333333333333333,
+      "Gingivitis": 0.7619047619047619,
+      "Malocclusion": 0.9929577464788732,
+      "Pulpitis": 0.7142857142857143,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.7738402854681925,
+      "Gingivitis": 0.9324963136438545,
+      "Malocclusion": 0.9453254006799416,
+      "Pulpitis": 0.9610154905335628,
+      "Tooth Loss": 0.91144578313253,
+      "Tooth Structure Loss": 0.9118705035971223
+    },
+    "macro_auroc_defined_classes": 0.905998962842534,
+    "brier_multiclass": 0.272774586364879,
+    "ece_10_bins": 0.08286034324508167,
+    "confusion_matrix": [
+      [
+        14,
+        2,
+        19,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        48,
+        15,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        282,
+        0,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        10,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        3,
+        1,
+        6,
+        1
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_vanilla/2028": {
+    "cases": 429,
+    "accuracy": 0.8344988344988346,
+    "macro_f1": 0.537571990143287,
+    "balanced_accuracy_observed_classes": 0.5267531112601535,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.5909090909090909,
+      "Gingivitis": 0.78125,
+      "Malocclusion": 0.8832807570977917,
+      "Pulpitis": 0.5625,
+      "Tooth Loss": 0.6,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.40625000000000006,
+      "Gingivitis": 0.7874015748031497,
+      "Malocclusion": 0.9317803660565724,
+      "Pulpitis": 0.6000000000000001,
+      "Tooth Loss": 0.5,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.30952380952380953,
+      "Gingivitis": 0.7936507936507936,
+      "Malocclusion": 0.9859154929577465,
+      "Pulpitis": 0.6428571428571429,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8148455764734834,
+      "Gingivitis": 0.9233671610720792,
+      "Malocclusion": 0.9422413793103448,
+      "Pulpitis": 0.9641996557659208,
+      "Tooth Loss": 0.8897590361445783,
+      "Tooth Structure Loss": 0.8890887290167866
+    },
+    "macro_auroc_defined_classes": 0.9039169229638655,
+    "brier_multiclass": 0.29250583279418246,
+    "ece_10_bins": 0.13183916108313698,
+    "confusion_matrix": [
+      [
+        13,
+        4,
+        18,
+        6,
+        1,
+        0
+      ],
+      [
+        0,
+        50,
+        13,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        280,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        1,
+        9,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        3,
+        0,
+        6,
+        0
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  },
+  "kd_correctness/2028": {
+    "cases": 429,
+    "accuracy": 0.8321678321678322,
+    "macro_f1": 0.5403398452315487,
+    "balanced_accuracy_observed_classes": 0.5114669498472314,
+    "per_class_support": {
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Malocclusion": 284,
+      "Pulpitis": 14,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    },
+    "per_class_precision": {
+      "Caries": 0.5714285714285714,
+      "Gingivitis": 0.7142857142857143,
+      "Malocclusion": 0.8836477987421384,
+      "Pulpitis": 0.8888888888888888,
+      "Tooth Loss": 0.5454545454545454,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_f1": {
+      "Caries": 0.38095238095238093,
+      "Gingivitis": 0.7518796992481204,
+      "Malocclusion": 0.9335548172757476,
+      "Pulpitis": 0.6956521739130435,
+      "Tooth Loss": 0.4799999999999999,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_recall": {
+      "Caries": 0.2857142857142857,
+      "Gingivitis": 0.7936507936507936,
+      "Malocclusion": 0.9894366197183099,
+      "Pulpitis": 0.5714285714285714,
+      "Tooth Loss": 0.42857142857142855,
+      "Tooth Structure Loss": 0.0
+    },
+    "per_class_auroc": {
+      "Caries": 0.8110618924572414,
+      "Gingivitis": 0.9235840055512186,
+      "Malocclusion": 0.9426784847013113,
+      "Pulpitis": 0.966092943201377,
+      "Tooth Loss": 0.8952667814113597,
+      "Tooth Structure Loss": 0.9004796163069544
+    },
+    "macro_auroc_defined_classes": 0.9065272872715772,
+    "brier_multiclass": 0.2994379347239131,
+    "ece_10_bins": 0.13357616644917109,
+    "confusion_matrix": [
+      [
+        12,
+        10,
+        18,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        50,
+        13,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        281,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        2,
+        1,
+        8,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        3,
+        0,
+        6,
+        0
+      ],
+      [
+        3,
+        3,
+        2,
+        1,
+        3,
+        0
+      ]
+    ],
+    "macro_f1_includes_absent_classes_as_zero": true
+  }
+}

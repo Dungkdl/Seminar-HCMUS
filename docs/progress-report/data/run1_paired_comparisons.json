@@ -1,0 +1,29 @@
+{
+  "comparisons": {
+    "student_no_kd_minus_student_single": {
+      "delta_macro_f1_b_minus_a": 0.02870843614265095,
+      "paired_group_bootstrap_95_ci": [
+        -0.010523712064651376,
+        0.06689360555582355
+      ],
+      "groups": 468,
+      "fitted_seeds": 3,
+      "repetitions": 1000,
+      "interpretation": "Conditional on these fitted models; not a CI for retraining variability.",
+      "kind": "ablation"
+    },
+    "student_no_kd_minus_student_mean": {
+      "delta_macro_f1_b_minus_a": -0.0271220413745011,
+      "paired_group_bootstrap_95_ci": [
+        -0.05472987259595267,
+        0.004602958568091121
+      ],
+      "groups": 468,
+      "fitted_seeds": 3,
+      "repetitions": 1000,
+      "interpretation": "Conditional on these fitted models; not a CI for retraining variability.",
+      "kind": "ablation"
+    }
+  },
+  "multiplicity": "Pre-registered contrasts; intervals are unadjusted/descriptive, not confirmatory family-wise tests."
+}

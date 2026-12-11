@@ -1,0 +1,19 @@
+{
+  "tau": 0.5,
+  "test_opened": false,
+  "checkpoint_count": 9,
+  "release": "13f4a5fa65e0a214f70a7dab6c65eb86f39ff22b593eeddab5fe9d927e92c9a9",
+  "original_runtime": [
+    "2.11.0+cu130",
+    "13.0",
+    "NVIDIA L4",
+    32
+  ],
+  "audit_runtime": [
+    "2.11.0+cu130",
+    "13.0",
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    32
+  ],
+  "original_confusion_matrices_reproduced": true
+}

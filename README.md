@@ -25,7 +25,7 @@ Notebook02 mặc định bắt đầu **visual**. Các stage có run_name riêng
 ## Điều kiện bằng chứng
 
 - Software checks dùng synthetic data/tiny random encoders, không chứng minh hiệu quả pretrained.
-- Log Kaggle cung cấp trước đây xác nhận bước trích feature; repo chưa có full ClinDistill training/test results được kiểm chứng.
+- Log Kaggle cung cấp trước đây xác nhận bước trích feature. Kết quả validation của Run 1–9 (exploratory) được tóm tắt ở [docs/evaluation/](docs/evaluation/README.md) và báo cáo tiến độ [docs/progress-report/main.pdf](docs/progress-report/main.pdf); tập test chưa được mở.
 - Nhãn là target ghi nhận trong hồ sơ. Review annotation/clinical timing/near-duplicates còn mở; absent labels không tự là âm tính hoặc khỏe mạnh.
 - Reliability là trọng số theo mẫu từ dự đoán OOF, chưa phải chọn lọc field hay thước đo visual sufficiency.
 - `exploratory` giữ pending reviews; `confirmatory` bị chặn khi release/review chưa đủ điều kiện. Hoàn thành software run không tự nâng trạng thái nghiên cứu.

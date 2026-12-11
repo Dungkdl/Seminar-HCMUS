@@ -1,0 +1,118 @@
+{
+  "train": {
+    "visits": 4225,
+    "patients": 2804,
+    "independent_groups": 2188,
+    "per_class": {
+      "Caries": 329,
+      "Gingivitis": 1283,
+      "Malocclusion": 1715,
+      "Pulpitis": 200,
+      "Tooth Loss": 144,
+      "Tooth Structure Loss": 554
+    },
+    "clinical_present_fraction": 0.9995266272189349,
+    "clinical_by_class": {
+      "Caries": {
+        "cases": 329,
+        "present": 327,
+        "text_vector_present": 294,
+        "age_present": 313,
+        "gender_present": 245
+      },
+      "Gingivitis": {
+        "cases": 1283,
+        "present": 1283,
+        "text_vector_present": 1270,
+        "age_present": 1251,
+        "gender_present": 1025
+      },
+      "Malocclusion": {
+        "cases": 1715,
+        "present": 1715,
+        "text_vector_present": 1709,
+        "age_present": 1657,
+        "gender_present": 1352
+      },
+      "Pulpitis": {
+        "cases": 200,
+        "present": 200,
+        "text_vector_present": 200,
+        "age_present": 183,
+        "gender_present": 126
+      },
+      "Tooth Loss": {
+        "cases": 144,
+        "present": 144,
+        "text_vector_present": 143,
+        "age_present": 143,
+        "gender_present": 107
+      },
+      "Tooth Structure Loss": {
+        "cases": 554,
+        "present": 554,
+        "text_vector_present": 548,
+        "age_present": 539,
+        "gender_present": 423
+      }
+    }
+  },
+  "validation": {
+    "visits": 917,
+    "patients": 603,
+    "independent_groups": 468,
+    "per_class": {
+      "Caries": 73,
+      "Gingivitis": 260,
+      "Malocclusion": 358,
+      "Pulpitis": 48,
+      "Tooth Loss": 35,
+      "Tooth Structure Loss": 143
+    },
+    "clinical_present_fraction": 1.0,
+    "clinical_by_class": {
+      "Caries": {
+        "cases": 73,
+        "present": 73,
+        "text_vector_present": 70,
+        "age_present": 71,
+        "gender_present": 48
+      },
+      "Gingivitis": {
+        "cases": 260,
+        "present": 260,
+        "text_vector_present": 256,
+        "age_present": 252,
+        "gender_present": 207
+      },
+      "Malocclusion": {
+        "cases": 358,
+        "present": 358,
+        "text_vector_present": 358,
+        "age_present": 349,
+        "gender_present": 279
+      },
+      "Pulpitis": {
+        "cases": 48,
+        "present": 48,
+        "text_vector_present": 48,
+        "age_present": 46,
+        "gender_present": 34
+      },
+      "Tooth Loss": {
+        "cases": 35,
+        "present": 35,
+        "text_vector_present": 35,
+        "age_present": 35,
+        "gender_present": 27
+      },
+      "Tooth Structure Loss": {
+        "cases": 143,
+        "present": 143,
+        "text_vector_present": 140,
+        "age_present": 140,
+        "gender_present": 105
+      }
+    }
+  }
+}

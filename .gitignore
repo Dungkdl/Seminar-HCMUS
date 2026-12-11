@@ -42,3 +42,5 @@ kaggle.json
 credentials.json
 *.pem
 *.key
+# Aggregate (no per-case IDs) results used by the progress report
+!docs/progress-report/data/**/*.csv

@@ -1,0 +1,35 @@
+{
+  "ce": {
+    "delta_macro_f1_b_minus_a": -0.007972098382498793,
+    "paired_group_bootstrap_95_ci": [
+      -0.037137731346651964,
+      0.020563501856833758
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  },
+  "kd_vanilla": {
+    "delta_macro_f1_b_minus_a": -0.005730891656011002,
+    "paired_group_bootstrap_95_ci": [
+      -0.019610099763832333,
+      0.009136767898721697
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  },
+  "kd_correctness": {
+    "delta_macro_f1_b_minus_a": -0.005780982730044015,
+    "paired_group_bootstrap_95_ci": [
+      -0.01932759090412387,
+      0.011814042535658875
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "train": {
+    "visits": 2098,
+    "per_class": {
+      "Caries": 158,
+      "Gingivitis": 386,
+      "Pulpitis": 82,
+      "Malocclusion": 1362,
+      "Tooth Structure Loss": 43,
+      "Tooth Loss": 67
+    }
+  },
+  "validation": {
+    "visits": 429,
+    "per_class": {
+      "Pulpitis": 14,
+      "Malocclusion": 284,
+      "Caries": 42,
+      "Gingivitis": 63,
+      "Tooth Loss": 14,
+      "Tooth Structure Loss": 12
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "two_branch_photo_xray_minus_run5_early_fusion": {
+    "delta_macro_f1_b_minus_a": 0.01566936665756728,
+    "paired_group_bootstrap_95_ci": [
+      -0.01608082574693597,
+      0.046738637736917533
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  },
+  "two_branch_photo_xray_minus_two_branch_xray_masked": {
+    "delta_macro_f1_b_minus_a": 0.07441330468336987,
+    "paired_group_bootstrap_95_ci": [
+      -0.026595276148364363,
+      0.1638105945638683
+    ],
+    "groups": 260,
+    "fitted_seeds": 3,
+    "repetitions": 1000,
+    "interpretation": "Conditional on these fitted models; not a CI for retraining variability."
+  }
+}
