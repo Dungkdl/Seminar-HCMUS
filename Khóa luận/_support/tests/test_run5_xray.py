@@ -28,6 +28,10 @@ spec8 = importlib.util.spec_from_file_location('run8', PROJECT / '_support/resea
 run8 = importlib.util.module_from_spec(spec8)
 with patch.dict(sys.modules, {'run6_xray_fusion': run6, 'run7_xray_kd': run7}):
     spec8.loader.exec_module(run8)
+spec9 = importlib.util.spec_from_file_location('run9', PROJECT / '_support/research-notes/run9_xray_resolution.py')
+run9 = importlib.util.module_from_spec(spec9)
+with patch.dict(sys.modules, {'run6_xray_fusion': run6}):
+    spec9.loader.exec_module(run9)
 
 
 class Run5Tests(unittest.TestCase):
@@ -130,6 +134,13 @@ class Run5Tests(unittest.TestCase):
                 self.assertTrue(diagnostics['average_precision'].between(0, 1).all())
                 self.assertTrue(read_json(audit/'completed.json')['original_confusion_matrices_reproduced'])
                 self.assertEqual({p: file_hash(p) for p in checkpoints}, checkpoints)
+                resolution = root / 'resolution'
+                with patch.object(run9, 'encode_images', side_effect=encode) as high_encoder:
+                    _, comparison = run9.run_resolution(kd, prepared, cache, root, encoder, resolution)
+                self.assertEqual(high_encoder.call_args.args[4], 448)
+                self.assertEqual(comparison['delta_macro_f1_b_minus_a'], 0.)
+                self.assertEqual(read_json(resolution/'completed.json')['fits'], 4)
+                self.assertFalse(read_json(resolution/'completed.json')['test_opened'])
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
