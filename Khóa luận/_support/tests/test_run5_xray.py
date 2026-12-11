@@ -32,6 +32,10 @@ spec9 = importlib.util.spec_from_file_location('run9', PROJECT / '_support/resea
 run9 = importlib.util.module_from_spec(spec9)
 with patch.dict(sys.modules, {'run6_xray_fusion': run6}):
     spec9.loader.exec_module(run9)
+spec10 = importlib.util.spec_from_file_location('run10', PROJECT / '_support/research-notes/run10_extra_photo_data.py')
+run10 = importlib.util.module_from_spec(spec10)
+with patch.dict(sys.modules, {'run6_xray_fusion': run6}):
+    spec10.loader.exec_module(run10)
 
 
 class Run5Tests(unittest.TestCase):
@@ -141,6 +145,19 @@ class Run5Tests(unittest.TestCase):
                 self.assertEqual(comparison['delta_macro_f1_b_minus_a'], 0.)
                 self.assertEqual(read_json(resolution/'completed.json')['fits'], 4)
                 self.assertFalse(read_json(resolution/'completed.json')['test_opened'])
+                transfer = root / 'photo_transfer'
+                with patch.object(run10, 'PRETRAIN_PAIRED_EPOCHS', 1):
+                    _, comparison = run10.run_extra_photos(kd, prepared, cache, root, encoder, transfer)
+                self.assertIn('all_photo_init_minus_paired_photo_init', comparison)
+                complete = read_json(transfer/'completed.json')
+                self.assertEqual((complete['student_fits'], complete['photo_fits']), (6, 4))
+                self.assertFalse(complete['test_opened'])
+                cohorts = read_json(transfer/'photo_pretrain_cohorts.json')
+                self.assertEqual([s['cases'] for s in cohorts['cohorts'].values()], [23, 24])
+                for arm in cohorts['cohorts']:
+                    stats = read_json(transfer/arm/'seed_2026/photo_initialization/completed.json')
+                    self.assertEqual(sum(stats['examples_seen_by_class'].values()),
+                                     cohorts['steps_per_fit'] * cohorts['batch_size'])
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
