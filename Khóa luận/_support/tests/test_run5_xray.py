@@ -24,6 +24,10 @@ spec7 = importlib.util.spec_from_file_location('run7', PROJECT / '_support/resea
 run7 = importlib.util.module_from_spec(spec7)
 with patch.dict(sys.modules, {'run6_xray_fusion': run6}):
     spec7.loader.exec_module(run7)
+spec8 = importlib.util.spec_from_file_location('run8', PROJECT / '_support/research-notes/run8_checkpoint_audit.py')
+run8 = importlib.util.module_from_spec(spec8)
+with patch.dict(sys.modules, {'run6_xray_fusion': run6, 'run7_xray_kd': run7}):
+    spec8.loader.exec_module(run8)
 
 
 class Run5Tests(unittest.TestCase):
@@ -117,6 +121,15 @@ class Run5Tests(unittest.TestCase):
                 saved = file_hash(targets)
                 run7.run_kd(prepared, cache, root, encoder, kd, cfg)
                 self.assertEqual(file_hash(targets), saved)
+                audit = root / 'audit'
+                checkpoints = {p: file_hash(p) for p in kd.glob('*/seed_*/best.pt')}
+                with patch.object(run6, 'fit_branches', side_effect=AssertionError('Audit must not train')):
+                    summary, diagnostics = run8.audit(kd, prepared, cache, root, encoder, audit)
+                self.assertEqual(set(summary.index.get_level_values('rule')), {'original', 'adjusted'})
+                self.assertEqual(len(diagnostics), 24)
+                self.assertTrue(diagnostics['average_precision'].between(0, 1).all())
+                self.assertTrue(read_json(audit/'completed.json')['original_confusion_matrices_reproduced'])
+                self.assertEqual({p: file_hash(p) for p in checkpoints}, checkpoints)
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
