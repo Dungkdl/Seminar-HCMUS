@@ -36,6 +36,10 @@ spec10 = importlib.util.spec_from_file_location('run10', PROJECT / '_support/res
 run10 = importlib.util.module_from_spec(spec10)
 with patch.dict(sys.modules, {'run6_xray_fusion': run6}):
     spec10.loader.exec_module(run10)
+spec11 = importlib.util.spec_from_file_location('run11', PROJECT / '_support/research-notes/run11_joint_photo_balanced.py')
+run11 = importlib.util.module_from_spec(spec11)
+with patch.dict(sys.modules, {'run6_xray_fusion': run6, 'run10_extra_photo_data': run10}):
+    spec11.loader.exec_module(run11)
 
 
 class Run5Tests(unittest.TestCase):
@@ -158,6 +162,16 @@ class Run5Tests(unittest.TestCase):
                     stats = read_json(transfer/arm/'seed_2026/photo_initialization/completed.json')
                     self.assertEqual(sum(stats['examples_seen_by_class'].values()),
                                      cohorts['steps_per_fit'] * cohorts['batch_size'])
+                joint = root / 'joint_photo'
+                summary, comparison = run11.run_joint(kd, prepared, cache, root, encoder, joint)
+                self.assertEqual(set(summary.index), set(run11.ARMS))
+                self.assertIn('aux_all_balanced_minus_aux_paired_balanced', comparison)
+                self.assertEqual(read_json(joint/'completed.json')['fits'], 12)
+                self.assertFalse(read_json(joint/'completed.json')['test_opened'])
+                baseline = read_json(joint/'metrics.json')['paired_ce/2026']
+                self.assertEqual(baseline['confusion_matrix'], read_json(kd/'metrics.json')['ce/2026']['confusion_matrix'])
+                offset = run11.class_offset(np.array([0, 0, 0, 1]), 2, True, 'cpu')
+                torch.testing.assert_close(offset, torch.tensor([np.log(.75), np.log(.25)], dtype=torch.float32))
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
