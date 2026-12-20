@@ -40,9 +40,46 @@ spec11 = importlib.util.spec_from_file_location('run11', PROJECT / '_support/res
 run11 = importlib.util.module_from_spec(spec11)
 with patch.dict(sys.modules, {'run6_xray_fusion': run6, 'run10_extra_photo_data': run10}):
     spec11.loader.exec_module(run11)
+spec12 = importlib.util.spec_from_file_location('run12', PROJECT / '_support/research-notes/run12_photo_adaptation.py')
+run12 = importlib.util.module_from_spec(spec12)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run10_extra_photo_data': run10}):
+    spec12.loader.exec_module(run12)
 
 
 class Run5Tests(unittest.TestCase):
+    def test_run12_real_dino_forward_and_partial_adaptation(self):
+        from types import SimpleNamespace
+        from transformers import DINOv3ViTConfig, DINOv3ViTModel
+        torch.set_num_threads(1)
+        torch.manual_seed(1)
+        encoder_config = DINOv3ViTConfig(image_size=32, patch_size=16, hidden_size=32,
+            intermediate_size=64, num_attention_heads=4, num_hidden_layers=3, num_register_tokens=2)
+        photos = SimpleNamespace(metadata={'dimensions': {'student': 64}, 'class_names': ['A', 'B']})
+        dataset = [(torch.randn(i % 2 + 1, 3, 32, 32), i % 2) for i in range(4)]
+        cfg = config()
+        with tempfile.TemporaryDirectory() as tmp:
+            for adapted in (False, True):
+                encoder = DINOv3ViTModel(encoder_config)
+                before = {k: v.clone() for k, v in encoder.state_dict().items()}
+                path = Path(tmp) / str(adapted)
+                state, sha = run12.photo_pretrain(encoder, photos, dataset, path, cfg, 2026, adapted,
+                    torch.device('cpu'), torch.float16, 'fixture')
+                after = encoder.state_dict()
+                changed = {k for k in before if not torch.equal(before[k], after[k])}
+                if adapted:
+                    self.assertTrue(changed)
+                    self.assertTrue(all(k.startswith(('layer.1.', 'layer.2.', 'norm.')) for k in changed))
+                else:
+                    self.assertFalse(changed)
+                self.assertEqual(read_json(path/'completed.json')['visits_seen'], 8)
+                resume = DINOv3ViTModel(encoder_config)
+                resume.load_state_dict(before)
+                _, sha2 = run12.photo_pretrain(resume, photos, dataset, path, cfg, 2026, adapted,
+                    torch.device('cpu'), torch.float16, 'fixture')
+                self.assertEqual(sha2, sha)
+                for k, v in after.items():
+                    torch.testing.assert_close(resume.state_dict()[k], v)
+
     def test_paired_cohort_joint_fit_resume_and_report(self):
         torch.set_num_threads(1)
         with tempfile.TemporaryDirectory() as tmp:
