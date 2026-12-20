@@ -44,6 +44,11 @@ spec12 = importlib.util.spec_from_file_location('run12', PROJECT / '_support/res
 run12 = importlib.util.module_from_spec(spec12)
 with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run10_extra_photo_data': run10}):
     spec12.loader.exec_module(run12)
+spec13 = importlib.util.spec_from_file_location('run13', PROJECT / '_support/research-notes/run13_balanced_clinical_kd.py')
+run13 = importlib.util.module_from_spec(spec13)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run7_xray_kd': run7,
+                             'run10_extra_photo_data': run10, 'run12_photo_adaptation': run12}):
+    spec13.loader.exec_module(run13)
 
 
 class Run5Tests(unittest.TestCase):
@@ -209,6 +214,46 @@ class Run5Tests(unittest.TestCase):
                 self.assertEqual(baseline['confusion_matrix'], read_json(kd/'metrics.json')['ce/2026']['confusion_matrix'])
                 offset = run11.class_offset(np.array([0, 0, 0, 1]), 2, True, 'cpu')
                 torch.testing.assert_close(offset, torch.tensor([np.log(.75), np.log(.25)], dtype=torch.float32))
+
+                from transformers import DINOv3ViTConfig, DINOv3ViTModel
+                from clindistill.artifacts import object_hash
+                fine = root / 'adaptation'
+                (fine/'_inputs').mkdir(parents=True)
+                previous = read_json(kd/'run7_protocol.json')
+                previous['config']['run_name'] = 'code_run12_photo_adaptation_v1'
+                previous['run12_sha256'] = file_hash(Path(run12.__file__))
+                previous['run7_protocol_sha256'] = file_hash(kd/'run7_protocol.json')
+                write_json(fine/'_inputs/run7_protocol.json', previous)
+                write_json(fine/'completed.json', {'fits': 4, 'test_opened': False})
+                write_json(fine/'metrics.json', {f'adapted_photo/{seed}': read_json(kd/'metrics.json')[f'ce/{seed}']
+                                               for seed in cfg['seeds']})
+                # Only the raw-photo extraction is mocked; all Teacher and Student losses fit normally.
+                for seed in cfg['seeds']:
+                    path = fine/'adapted_photo'/f'seed_{seed}'/'photo_pretrain'
+                    path.mkdir(parents=True)
+                    photo = run6.TwoBranchMean(64, cfg['feature_dim'], cfg['dropout'], 2, use_xray=True).photo
+                    torch.save({'encoder': {'norm.weight': torch.ones(32)}, 'photo': photo.state_dict()}, path/'photo.pt')
+                    write_json(path/'completed.json', {'checkpoint_sha256': file_hash(path/'photo.pt'),
+                        'identity': object_hash([previous, 'adapted_photo', seed]), 'trainable_encoder_parameters': 32})
+                tiny_cfg = DINOv3ViTConfig(image_size=32, hidden_size=32, intermediate_size=64,
+                    num_hidden_layers=3, num_attention_heads=4)
+                processor_reader = run13.read_json
+                with patch.object(run13, 'read_json', side_effect=lambda p: {} if Path(p).name == 'preprocessor_config.json' else processor_reader(p)), \
+                     patch.object(run13, 'paired_sources', return_value={}), \
+                     patch.object(run13, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    summary, comparison = run13.run_clinical_kd(kd, fine, prepared, cache, [], root, encoder, root/'clinical_kd')
+                self.assertEqual(set(summary.index), set(run13.ARMS))
+                self.assertIn('balanced_kd_minus_multimodal_kd', comparison)
+                self.assertEqual(read_json(root/'clinical_kd/completed.json')['student_fits'], 14)
+
+    def test_run13_balanced_soft_targets(self):
+        logits = np.array([[2., 1.], [0., 0.]], dtype=np.float32)
+        adjusted, weights = run13.balanced_teacher_logits(logits, np.array([0, 0, 0, 1]))
+        ordinary = torch.softmax(torch.from_numpy(logits)/run13.TEMPERATURE, -1)
+        expected = ordinary * torch.tensor(weights, dtype=torch.float32)
+        expected /= expected.sum(-1, keepdim=True)
+        torch.testing.assert_close(torch.softmax(torch.from_numpy(adjusted)/run13.TEMPERATURE, -1), expected)
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
