@@ -15,19 +15,22 @@ def package(destination):
     helpers = {name: Path(__file__).with_name(name).read_text(encoding='utf-8') for name in names}
     config = """
         from pathlib import Path
-        RESEARCH_BANK_OVERRIDE = '/kaggle/input/notebooks/messi1231/notebook308b8c1b62/clindistill_research_v6'
-        FEATURE_ROOT = Path('/kaggle/input/notebooks/messi1231/code-01-features-only-v051/data/COde_processed/research_features_v3')
-        PREPARED_ROOT = Path('/kaggle/input/datasets/messi1231/code-v1')
-        IMAGE_ROOT = Path('/kaggle/input/datasets/messi1231/radiograph-images')
-        PHOTO_ROOTS = [Path('/kaggle/input/datasets/ngoanhkhoa143/code-full-offline-assets-2/code_full_offline_assets/data'),
-                       Path('/kaggle/input/datasets/messi1231/clindistill-cohort-images-v1')]
+        def mounted_root(kind, owner, slug, suffix='', marker=None, *, root=Path('/kaggle/input')):
+            candidates = [root / kind / owner / slug / suffix, root / slug / suffix]
+            for path in candidates:
+                if path.is_dir() and (marker is None or (path / marker).exists()):
+                    return path
+            raise FileNotFoundError(f'Attach {owner}/{slug}; expected {suffix or "input root"} with {marker or "directory"}.')
+        RESEARCH_BANK_OVERRIDE = str(mounted_root('notebooks', 'messi1231', 'notebook308b8c1b62',
+            'clindistill_research_v6', 'research_bank_manifest.json'))
+        FEATURE_ROOT = mounted_root('notebooks', 'messi1231', 'code-01-features-only-v051',
+            'data/COde_processed/research_features_v3', 'feature_manifest.json')
+        PREPARED_ROOT = mounted_root('datasets', 'messi1231', 'code-v1', marker='release.json')
+        IMAGE_ROOT = mounted_root('datasets', 'messi1231', 'radiograph-images', marker='Images/Radiographs')
+        PHOTO_ROOTS = [mounted_root('datasets', 'ngoanhkhoa143', 'code-full-offline-assets-2', 'code_full_offline_assets/data'),
+                       mounted_root('datasets', 'messi1231', 'clindistill-cohort-images-v1')]
         def study_root(notebook, run, marker):
-            path = Path('/kaggle/input/notebooks/messi1231') / notebook / 'runs' / run
-            if not (path / marker).is_file():
-                candidates = sorted(Path('/kaggle/input').glob(f'**/{run}/{marker}'))
-                if len(candidates) != 1:
-                    raise FileNotFoundError(f'Attach the completed {notebook} output.')
-                path = candidates[0].parent
+            path = mounted_root('notebooks', 'messi1231', notebook, f'runs/{run}', marker)
             print(notebook, path)
             return path
         RUN7_ROOT = study_root('run07-xray-kd-validation', 'code_run7_xray_kd_v1', 'run7_protocol.json')
