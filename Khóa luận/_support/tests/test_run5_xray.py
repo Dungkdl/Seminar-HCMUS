@@ -71,6 +71,13 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run1
     spec16.loader.exec_module(run16)
 
 
+spec17 = importlib.util.spec_from_file_location('run17', PROJECT / '_support/research-notes/run17_global_local.py')
+run17 = importlib.util.module_from_spec(spec17)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run12_photo_adaptation': run12,
+                             'run15_mil_pooling': run15}):
+    spec17.loader.exec_module(run17)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -288,6 +295,22 @@ class Run5Tests(unittest.TestCase):
                 self.assertEqual(set(xray_summary.index), set(run16.ARMS))
                 self.assertEqual(read_json(root/'mil/completed.json')['student_fits'], 16)
                 self.assertEqual(read_json(root/'xray_adapt/completed.json')['xray_pretrain_fits'], 4)
+                # Raw photo extraction remains mocked; run all regional Student variants.
+                def mock_sources(photos, records, *args):
+                    return {name: None for visits in records.values() for row in visits for name in row['photo_paths']}
+                def mock_regions(encoder, names, sources, study):
+                    return {name: np.full((run17.REGIONS, 64), .1, dtype=np.float16) for name in names}
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', side_effect=mock_sources), \
+                     patch.object(run15, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch.object(run17, 'regional_features', side_effect=mock_regions), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    local_summary, _ = run17.run_global_local(kd, fine, root/'clinical_kd', root/'mil', prepared,
+                        cache, [], root, encoder, root/'global_local')
+                self.assertEqual(set(local_summary.index), set(run17.ARMS))
+                self.assertEqual(read_json(root/'global_local/completed.json')['student_fits'], 24)
+
 
 
     def test_run13_balanced_soft_targets(self):
@@ -339,6 +362,39 @@ class Run5Tests(unittest.TestCase):
             self.assertTrue(torch.isfinite(pred).all())
             if pooling != 'max':
                 torch.testing.assert_close(pred, baseline(visual, valid)['logits'])
+
+    def test_run17_region_coverage_and_global_local_pooling(self):
+        from types import SimpleNamespace
+        from PIL import Image
+        from transformers import DINOv3ViTConfig, DINOv3ViTModel
+        torch.set_num_threads(1)
+        for w, h in [(11, 7), (1, 3), (8, 16)]:
+            covered = np.zeros((h, w), dtype=bool)
+            for x1, y1, x2, y2 in run17.crop_boxes(w, h):
+                self.assertTrue(0 <= x1 < x2 <= w and 0 <= y1 < y2 <= h)
+                covered[y1:y2, x1:x2] = True
+            self.assertTrue(covered.all())
+        tiny = DINOv3ViTModel(DINOv3ViTConfig(image_size=32, hidden_size=32, intermediate_size=64,
+            num_hidden_layers=3, num_attention_heads=4))
+        study = SimpleNamespace(size=32, processor={'image_mean':[.5]*3, 'image_std':[.5]*3},
+            device=torch.device('cpu'), precision=torch.float16,
+            photos=SimpleNamespace(metadata={'dimensions':{'student':64}}))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'image.png'
+            Image.new('RGB',(43,30),(64,128,192)).save(path)
+            desc = run17.regional_features(tiny, ['image'], {'image':str(path)}, study)
+            self.assertEqual(desc['image'].shape,(4,64))
+            np.testing.assert_allclose(np.linalg.norm(desc['image'].astype(np.float32),axis=1),1,rtol=1e-3)
+        model = run17.GlobalLocalMax(3,8,0.,2).eval()
+        visual = torch.randn(1,5,4)
+        visual[..., -1] = torch.tensor([[0,1,2,3,0]])
+        mask = torch.tensor([[True,True,True,True,False]])
+        pred = model(visual,mask)['logits']
+        perm = torch.tensor([3,2,4,0,1])
+        torch.testing.assert_close(pred,model(visual[:,perm],mask[:,perm])['logits'])
+        changed = visual.clone()
+        changed[~mask] = 100.
+        torch.testing.assert_close(pred,model(changed,mask)['logits'])
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
