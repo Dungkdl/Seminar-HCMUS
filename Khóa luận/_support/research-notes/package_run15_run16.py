@@ -5,15 +5,8 @@ from pathlib import Path
 from package_run4_run5 import ROOT, write_notebook
 
 
-def package(destination):
-    tree = ast.parse((ROOT / '_support/research_bank.py').read_text(encoding='utf-8'))
-    bootstrap = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
-                     and any(isinstance(t, ast.Name) and t.id == 'BOOTSTRAP_CELL' for t in node.targets))
-    names = ('run5_xray.py', 'run6_xray_fusion.py', 'run10_extra_photo_data.py', 'run12_photo_adaptation.py',
-             'run7_xray_kd.py', 'run13_balanced_clinical_kd.py', 'run14_class_aware_kd.py', 'run15_mil_pooling.py',
-             'run16_xray_adaptation.py')
-    helpers = {name: Path(__file__).with_name(name).read_text(encoding='utf-8') for name in names}
-    config = """
+def visual_config():
+    return """
         from pathlib import Path
         def mounted_root(kind, owner, slug, suffix='', marker=None, *, root=Path('/kaggle/input')):
             candidates = [root / kind / owner / slug / suffix, root / slug / suffix]
@@ -38,6 +31,17 @@ def package(destination):
         RUN13_ROOT = study_root('run-13-balanced-clinical-kd-pro-6000', 'code_run13_balanced_clinical_kd_v1', 'completed.json')
         IMAGE_BATCH_SIZE = 8
         """
+
+
+def package(destination):
+    tree = ast.parse((ROOT / '_support/research_bank.py').read_text(encoding='utf-8'))
+    bootstrap = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == 'BOOTSTRAP_CELL' for t in node.targets))
+    names = ('run5_xray.py', 'run6_xray_fusion.py', 'run10_extra_photo_data.py', 'run12_photo_adaptation.py',
+             'run7_xray_kd.py', 'run13_balanced_clinical_kd.py', 'run14_class_aware_kd.py', 'run15_mil_pooling.py',
+             'run16_xray_adaptation.py')
+    helpers = {name: Path(__file__).with_name(name).read_text(encoding='utf-8') for name in names}
+    config = visual_config()
     for number, title, module, entry, run_name in (
             (15, 'MIL_Pooling', 'run15_mil_pooling', 'run_pooling', 'code_run15_mil_pooling_v1'),
             (16, 'XRay_Adaptation', 'run16_xray_adaptation', 'run_xray_adaptation', 'code_run16_xray_adaptation_v1')):
