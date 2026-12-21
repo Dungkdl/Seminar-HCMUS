@@ -51,6 +51,13 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run7
     spec13.loader.exec_module(run13)
 
 
+spec14 = importlib.util.spec_from_file_location('run14', PROJECT / '_support/research-notes/run14_class_aware_kd.py')
+run14 = importlib.util.module_from_spec(spec14)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run10_extra_photo_data': run10,
+                             'run12_photo_adaptation': run12, 'run13_balanced_clinical_kd': run13}):
+    spec14.loader.exec_module(run14)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -254,6 +261,29 @@ class Run5Tests(unittest.TestCase):
         expected = ordinary * torch.tensor(weights, dtype=torch.float32)
         expected /= expected.sum(-1, keepdim=True)
         torch.testing.assert_close(torch.softmax(torch.from_numpy(adjusted)/run13.TEMPERATURE, -1), expected)
+
+    def test_run14_class_mass_and_decoupled_losses(self):
+        labels = np.array([0, 0, 0, 1, 1, 2])
+        raw = np.array([.5, 0, .25, .1, .2, .01], dtype=np.float32)
+        for uniform in (False, True):
+            weights = run14.class_reliability(raw, labels, 3, uniform=uniform)
+            expected = np.array([2, 2, 2] if uniform else [3, 2, 1])
+            np.testing.assert_allclose(np.bincount(labels, weights=weights), expected, rtol=1e-6)
+            self.assertEqual(weights[1], 0)
+            self.assertAlmostEqual(weights[0] / weights[2], 2.)
+        s = torch.tensor([[1., 2., 3., 0., -2., -1.], [0., 1., -1., 4., 2., 3.]], requires_grad=True)
+        teacher = torch.tensor([[3., 2., 1., -2., 0., -1.], [-1., 2., 0., 1., 3., 2.]])
+        y = torch.tensor([2, 4])
+        target, other = run14.dkd_terms(s, teacher, y)
+        t = run14.TEMPERATURE
+        ordinary = run13.per_case_kl(s, teacher, t)
+        p_target = (teacher / t).softmax(-1).gather(1, y[:, None]).squeeze(1)
+        torch.testing.assert_close(target + (1 - p_target) * other, ordinary)
+        groups = run14.frequency_groups(np.repeat(np.arange(6), [10, 8, 6, 4, 2, 1]), 6)
+        group_loss = run14.group_kd(s, teacher, groups)
+        self.assertTrue(torch.isfinite(group_loss).all())
+        (target + other + group_loss).mean().backward()
+        self.assertTrue(torch.isfinite(s.grad).all())
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
