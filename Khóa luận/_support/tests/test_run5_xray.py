@@ -58,6 +58,19 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run1
     spec14.loader.exec_module(run14)
 
 
+spec15 = importlib.util.spec_from_file_location('run15', PROJECT / '_support/research-notes/run15_mil_pooling.py')
+run15 = importlib.util.module_from_spec(spec15)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run10_extra_photo_data': run10,
+                             'run12_photo_adaptation': run12, 'run13_balanced_clinical_kd': run13,
+                             'run14_class_aware_kd': run14}):
+    spec15.loader.exec_module(run15)
+spec16 = importlib.util.spec_from_file_location('run16', PROJECT / '_support/research-notes/run16_xray_adaptation.py')
+run16 = importlib.util.module_from_spec(spec16)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run12_photo_adaptation': run12,
+                             'run15_mil_pooling': run15}):
+    spec16.loader.exec_module(run16)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -253,6 +266,29 @@ class Run5Tests(unittest.TestCase):
                 self.assertEqual(set(summary.index), set(run13.ARMS))
                 self.assertIn('balanced_kd_minus_multimodal_kd', comparison)
                 self.assertEqual(read_json(root/'clinical_kd/completed.json')['student_fits'], 14)
+                # Reuse the synthetic Run 13 OOF bundles; real MIL fits and raw X-ray adaptation.
+                read = run15.read_json
+                prepare_study = run15.prepare_visual_study
+                def small_study(*args, **kwargs):
+                    study = prepare_study(*args, **kwargs)
+                    study.size = 32
+                    # Synthetic importlib modules cannot be spawned by Windows CUDA DataLoader workers.
+                    study.device = torch.device("cpu")
+                    study.precision = torch.float16
+                    return study
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', return_value={}), \
+                     patch.object(run15, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch.object(run16, 'prepare_visual_study', side_effect=small_study), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    mil_summary, _ = run15.run_pooling(kd, fine, root/'clinical_kd', prepared, cache, [], root, encoder, root/'mil')
+                    xray_summary, _ = run16.run_xray_adaptation(kd, fine, root/'clinical_kd', prepared, cache, [], root, encoder, root/'xray_adapt')
+                self.assertEqual(set(mil_summary.index), set(run15.ARMS))
+                self.assertEqual(set(xray_summary.index), set(run16.ARMS))
+                self.assertEqual(read_json(root/'mil/completed.json')['student_fits'], 16)
+                self.assertEqual(read_json(root/'xray_adapt/completed.json')['xray_pretrain_fits'], 4)
+
 
     def test_run13_balanced_soft_targets(self):
         logits = np.array([[2., 1.], [0., 0.]], dtype=np.float32)
@@ -284,6 +320,25 @@ class Run5Tests(unittest.TestCase):
         self.assertTrue(torch.isfinite(group_loss).all())
         (target + other + group_loss).mean().backward()
         self.assertTrue(torch.isfinite(s.grad).all())
+
+    def test_run15_mil_permutation_padding_and_mean_initialization(self):
+        torch.manual_seed(5)
+        visual = torch.randn(2, 5, 4)
+        visual[..., -1] = torch.tensor([[0, 0, 1, 1, 0], [0, 1, 0, 0, 0]])
+        valid = torch.tensor([[True, True, True, True, False], [True, False, False, False, False]])
+        perm = torch.tensor([3, 2, 0, 4, 1])
+        baseline = run6.TwoBranchMean(3, 8, 0., 2, use_xray=True).eval()
+        for pooling in ('max', 'gated', 'cross_gated'):
+            model = run15.TwoBranchMIL(3, 8, 0., 2, pooling).eval()
+            model.load_state_dict(baseline.state_dict(), strict=False)
+            pred = model(visual, valid)['logits']
+            torch.testing.assert_close(pred, model(visual[:, perm], valid[:, perm])['logits'])
+            changed = visual.clone()
+            changed[~valid] = 100.
+            torch.testing.assert_close(pred, model(changed, valid)['logits'])
+            self.assertTrue(torch.isfinite(pred).all())
+            if pooling != 'max':
+                torch.testing.assert_close(pred, baseline(visual, valid)['logits'])
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
