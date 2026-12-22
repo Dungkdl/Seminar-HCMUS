@@ -102,6 +102,22 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run12_photo_adaptation': run12
     spec20.loader.exec_module(run20)
 
 
+spec21 = importlib.util.spec_from_file_location('run21', PROJECT / '_support/research-notes/run21_data_quality.py')
+run21 = importlib.util.module_from_spec(spec21)
+with patch.dict(sys.modules, {'run7_xray_kd': run7, 'run12_photo_adaptation': run12,
+                             'run13_balanced_clinical_kd': run13, 'run14_class_aware_kd': run14,
+                             'run15_mil_pooling': run15, 'run20_full_cohort': run20}):
+    spec21.loader.exec_module(run21)
+
+
+spec22 = importlib.util.spec_from_file_location('run22', PROJECT / '_support/research-notes/run22_multitarget.py')
+run22 = importlib.util.module_from_spec(spec22)
+with patch.dict(sys.modules, {'run5_xray':run5,'run12_photo_adaptation':run12,
+                             'run13_balanced_clinical_kd':run13,'run14_class_aware_kd':run14,
+                             'run15_mil_pooling':run15,'run20_full_cohort':run20}):
+    spec22.loader.exec_module(run22)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -168,6 +184,29 @@ class Run5Tests(unittest.TestCase):
                 dest = prepared / f'student_single_{split}.jsonl'
                 dest.write_text(''.join(json.dumps(row)+'\n' for row in rows), encoding='utf-8')
                 files[dest.name] = file_hash(dest)
+            # A train-only synthetic text context for the grouped OOF audit.
+            source_rows = list(map(json.loads,(prepared/'student_single_train.jsonl').read_text(encoding='utf8').splitlines()))
+            context_path = prepared/'teacher_context_train.jsonl'
+            context_path.write_text(''.join(json.dumps({'case_id':r['case_id'],'patient_id':r['patient_id'],
+                'split':'train','age_raw':'36','gender_raw':'female',
+                'clinical_raw_allowlist':{'chief_complaint':'pressure ache' if r['single_label_index']==0 else 'loose fragment'}})+'\n'
+                for r in source_rows),encoding='utf8')
+            files[context_path.name] = file_hash(context_path)
+            # One extra multi-target train visit, with real local synthetic image bytes.
+            extra_root=root/'multi_assets'
+            extra_names=['Images/Photographs/extra.jpg','Images/Radiographs/extra.jpg']
+            for name in extra_names:
+                path=extra_root/'multi_target_images'/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                Image.new('RGB',(32,32),(120,80,45)).save(path)
+            extra_row={'case_id':'extra','patient_id':'extra','split_group':'extra','split':'train',
+                'bag_signature':'extra','photo_paths':[extra_names[0]],'radiograph_paths':[extra_names[1]],
+                'target_labels':['A','B'],'labels_multihot':[1,1],'single_label_index':None}
+            multi_path=prepared/'student_multilabel_candidate_train.jsonl'
+            multi_path.write_text(json.dumps(extra_row)+'\n',encoding='utf8')
+            files[multi_path.name]=file_hash(multi_path)
+            write_json(extra_root/'image_index.json',{'release_id':manifest['request']['release_id'],
+                'images':{name:file_hash(extra_root/'multi_target_images'/name) for name in extra_names}})
             # Missing test file is intentional; this experiment must never open it.
             files['student_single_test.jsonl'] = 'unopened-synthetic-test'
             write_json(prepared / 'release.json', {'schema_version':1, 'dataset':'COde',
@@ -380,6 +419,31 @@ class Run5Tests(unittest.TestCase):
                 finished = read_json(root/'full_cohort/completed.json')
                 self.assertGreater(finished['full_train_visits'],finished['paired_train_visits'])
                 self.assertEqual(finished['student_fits'],20)
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', return_value={}), \
+                     patch.object(run21, 'verified_photo_sources', return_value={}), \
+                     patch.object(run21, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    quality_summary, _ = run21.run_data_quality(kd,fine,root/'clinical_kd',root/'full_cohort',
+                        prepared,cache,[],root,encoder,root/'quality')
+                self.assertEqual(set(quality_summary.index.get_level_values('method')),set(run21.ARMS))
+                self.assertEqual(read_json(root/'quality/audit_proof.json')['label_changes'],0)
+                with patch.object(run15,'read_json',side_effect=lambda p:
+                     {'image_mean':[.5]*3,'image_std':[.5]*3} if Path(p).name=='preprocessor_config.json' else read(p)), \
+                     patch.object(run15,'paired_sources',return_value={}), \
+                     patch.object(run22,'prepare_visual_study',side_effect=small_study), \
+                     patch.object(run22,'verified_photo_sources',return_value={}), \
+                     patch.object(run22,'paired_photo_features',side_effect=lambda model,photos,*args:photos), \
+                     patch('transformers.AutoModel.from_pretrained',side_effect=lambda *args,**kwargs:DINOv3ViTModel(tiny_cfg)):
+                    multi_summary,_=run22.run_multitarget(kd,fine,root/'clinical_kd',root/'full_cohort',
+                         prepared,cache,[],root,extra_root,encoder,root/'multitarget')
+                self.assertEqual(set(multi_summary.index.get_level_values('method')),set(run22.ARMS))
+                finished=read_json(root/'multitarget/completed.json')
+                self.assertEqual(finished['additional_multi_train_visits'],1)
+                self.assertEqual(finished['verified_extra_images'],2)
+
+
 
 
 
@@ -516,6 +580,33 @@ class Run5Tests(unittest.TestCase):
         self.assertTrue(all(len(x)==3 for x in epochs))
         self.assertEqual(set(sum(epochs[:3],[])),set(range(7)))
         self.assertEqual(epochs,list(run20.epoch_draws(7,3,2026,4)))
+
+    def test_run21_class_mass_and_consensus_flags(self):
+        y=np.array([0,0,0,1,1,1])
+        v=np.array([[.9,.1],[.8,.2],[.05,.95],[.1,.9],[.2,.8],[.95,.05]])
+        c=np.array([[.8,.2],[.9,.1],[.1,.9],[.2,.8],[.1,.9],[.1,.9]])
+        flags,_,_=run21.consensus_flags(v,c,y)
+        np.testing.assert_array_equal(flags,[False,False,True,False,False,False])
+        w=run21.class_normalize(np.where(flags,.5,1.),y,2)
+        np.testing.assert_allclose(np.bincount(y,weights=w),[3,3])
+        g=run21.group_weights(y,np.array(['a','a','b','c','d','d']),2)
+        np.testing.assert_allclose(np.bincount(y,weights=g),[3,3])
+        self.assertAlmostEqual(float(g[0]+g[1]),float(g[2]))
+
+    def test_run22_observed_target_objectives(self):
+        logits=torch.tensor([[3.,1.,0.],[1.,2.,3.]],requires_grad=True)
+        known=torch.tensor([[1.,0.,0.],[0.,1.,1.]])
+        prior=torch.tensor([1.,2.,4.])
+        set_loss=run22.observed_loss(logits,known,'multi_set',prior)
+        uniform=run22.observed_loss(logits,known,'multi_uniform',prior)
+        tail=run22.observed_loss(logits,known,'multi_tail',prior)
+        lp=logits.log_softmax(1)
+        torch.testing.assert_close(set_loss[0],-lp[0,0])
+        torch.testing.assert_close(set_loss[1],-lp[1,1:].logsumexp(0))
+        torch.testing.assert_close(uniform[1],-lp[1,1:].mean())
+        torch.testing.assert_close(tail[1],-(lp[1,1]*2+lp[1,2]*4)/6)
+        (set_loss+uniform+tail).mean().backward()
+        self.assertTrue(torch.isfinite(logits.grad).all())
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
