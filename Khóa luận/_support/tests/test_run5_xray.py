@@ -94,6 +94,14 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run12_photo_adaptation': run12
     spec19.loader.exec_module(run19)
 
 
+spec20 = importlib.util.spec_from_file_location('run20', PROJECT / '_support/research-notes/run20_full_cohort.py')
+run20 = importlib.util.module_from_spec(spec20)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run12_photo_adaptation': run12,
+                             'run13_balanced_clinical_kd': run13, 'run14_class_aware_kd': run14,
+                             'run15_mil_pooling': run15}):
+    spec20.loader.exec_module(run20)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -154,7 +162,7 @@ class Run5Tests(unittest.TestCase):
                         Image.new('RGB', (16, 16), (len(rows)*7, 20 if split == 'train' else 150, 42)).save(path)
                         rows.append({'case_id': str(case), 'patient_id': str(shard['patients'][i]),
                             'split_group': str(shard['groups'][i]), 'split': split,
-                            'eligible_single': True, 'target_labels': [['A','B'][label]], 'labels_multihot': [1-label,label],
+                            'bag_signature': str(case), 'eligible_single': True, 'target_labels': [['A','B'][label]], 'labels_multihot': [1-label,label],
                             'single_label_index': label, 'photo_paths': shard['image_paths'][2*i:2*i+2].tolist(),
                             'radiograph_paths': [path.relative_to(root).as_posix()] if i != 0 else []})
                 dest = prepared / f'student_single_{split}.jsonl'
@@ -359,6 +367,20 @@ class Run5Tests(unittest.TestCase):
                 result=read_json(root/'joint_ft/joint_ce/seed_2026/result.json')
                 self.assertGreater(result['trainable_encoder_parameters'],0)
                 self.assertGreater(result['optimizer_updates'],0)
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', return_value={}), \
+                     patch.object(run20, 'verified_photo_sources', return_value={}), \
+                     patch.object(run20, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    full_summary, _ = run20.run_full_cohort(kd,fine,root/'clinical_kd',
+                        prepared,cache,[],root,encoder,root/'full_cohort')
+                self.assertEqual(set(full_summary.index.get_level_values('method')),set(run20.ARMS))
+                self.assertIn('photo_only',set(full_summary.index.get_level_values('cohort')))
+                finished = read_json(root/'full_cohort/completed.json')
+                self.assertGreater(finished['full_train_visits'],finished['paired_train_visits'])
+                self.assertEqual(finished['student_fits'],20)
+
 
 
 
@@ -483,6 +505,17 @@ class Run5Tests(unittest.TestCase):
         visual[...,:-1].sum().backward()
         torch.testing.assert_close(photo.grad,torch.ones_like(photo))
         torch.testing.assert_close(xray.grad,torch.ones_like(xray))
+
+    def test_run20_bag_weight_and_matched_draws(self):
+        records=[{'bag_signature':'x'},{'bag_signature':'x'},{'bag_signature':'y'}]
+        w=run20.bag_weights(records)
+        self.assertAlmostEqual(float(w[:2].sum()),float(w[2]))
+        self.assertAlmostEqual(float(w.mean()),1.)
+        epochs=list(run20.epoch_draws(7,3,2026,4))
+        self.assertEqual(len(epochs),4)
+        self.assertTrue(all(len(x)==3 for x in epochs))
+        self.assertEqual(set(sum(epochs[:3],[])),set(range(7)))
+        self.assertEqual(epochs,list(run20.epoch_draws(7,3,2026,4)))
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
