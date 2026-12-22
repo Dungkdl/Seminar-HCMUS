@@ -118,6 +118,14 @@ with patch.dict(sys.modules, {'run5_xray':run5,'run12_photo_adaptation':run12,
     spec22.loader.exec_module(run22)
 
 
+spec23=importlib.util.spec_from_file_location('run23',PROJECT/'_support/research-notes/run23_specialists.py')
+run23=importlib.util.module_from_spec(spec23)
+with patch.dict(sys.modules,{'run5_xray':run5,'run6_xray_fusion':run6,'run12_photo_adaptation':run12,
+    'run13_balanced_clinical_kd':run13,'run14_class_aware_kd':run14,'run15_mil_pooling':run15,
+    'run20_full_cohort':run20,'run21_data_quality':run21,'run22_multitarget':run22}):
+    spec23.loader.exec_module(run23)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -442,6 +450,19 @@ class Run5Tests(unittest.TestCase):
                 finished=read_json(root/'multitarget/completed.json')
                 self.assertEqual(finished['additional_multi_train_visits'],1)
                 self.assertEqual(finished['verified_extra_images'],2)
+                with patch.object(run15,'read_json',side_effect=lambda p:
+                     {'image_mean':[.5]*3,'image_std':[.5]*3} if Path(p).name=='preprocessor_config.json' else read(p)), \
+                     patch.object(run15,'paired_sources',return_value={}), \
+                     patch.object(run23,'prepare_visual_study',side_effect=small_study), \
+                     patch.object(run23,'verified_photo_sources',return_value={}), \
+                     patch.object(run23,'paired_photo_features',side_effect=lambda model,photos,*args:photos), \
+                     patch('transformers.AutoModel.from_pretrained',side_effect=lambda *args,**kwargs:DINOv3ViTModel(tiny_cfg)):
+                    specialist_summary,_=run23.run_specialists(kd,fine,root/'clinical_kd',root/'quality',root/'multitarget',
+                        prepared,cache,[],root,extra_root,encoder,root/'specialists')
+                self.assertEqual(set(specialist_summary.index.get_level_values('method')),set(run23.ARMS))
+                self.assertIn('paired_photo_masked',set(specialist_summary.index.get_level_values('cohort')))
+                self.assertEqual(read_json(root/'specialists/completed.json')['student_fits'],24)
+
 
 
 
@@ -607,6 +628,29 @@ class Run5Tests(unittest.TestCase):
         torch.testing.assert_close(tail[1],-(lp[1,1]*2+lp[1,2]*4)/6)
         (set_loss+uniform+tail).mean().backward()
         self.assertTrue(torch.isfinite(logits.grad).all())
+
+    def test_run23_fractional_groups_and_missing_xray(self):
+        known=np.array([[1,0],[1,0],[0,1],[1,1]],dtype=np.float32)
+        groups=np.array(['a','a','b','b'])
+        weights,mass=run23.fractional_group_weights(known,groups)
+        np.testing.assert_allclose(mass,(known/known.sum(1,keepdims=True)).sum(0))
+        self.assertAlmostEqual(float(weights.sum()),4.)
+        self.assertAlmostEqual(float(weights[0]),float(weights[1]))
+        torch.manual_seed(11)
+        visual=torch.randn(2,4,4)
+        visual[...,-1]=torch.tensor([[0,0,1,1],[0,0,1,0]])
+        mask=torch.tensor([[True,True,True,True],[True,True,False,False]])
+        for residual in (False,True):
+            model=run23.SpecialistMax(3,8,0.,2,residual).eval()
+            out=model(visual,mask)
+            torch.testing.assert_close(out['logits'][1],out['photo_logits'][1])
+            self.assertEqual(out['xray_present'].tolist(),[True,False])
+            masked=run23.PhotoMaskedStudent(model)(visual,mask)
+            torch.testing.assert_close(masked['logits'],out['photo_logits'])
+            if residual:
+                torch.testing.assert_close(out['logits'],out['photo_logits'])
+            out['logits'].sum().backward()
+            self.assertTrue(torch.isfinite(model.photo_head[-1].weight.grad).all())
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
