@@ -78,6 +78,22 @@ with patch.dict(sys.modules, {'run5_xray': run5, 'run6_xray_fusion': run6, 'run1
     spec17.loader.exec_module(run17)
 
 
+spec18 = importlib.util.spec_from_file_location('run18', PROJECT / '_support/research-notes/run18_dual_representation.py')
+run18 = importlib.util.module_from_spec(spec18)
+with patch.dict(sys.modules, {'run6_xray_fusion': run6, 'run12_photo_adaptation': run12,
+                             'run13_balanced_clinical_kd': run13, 'run15_mil_pooling': run15,
+                             'run16_xray_adaptation': run16}):
+    spec18.loader.exec_module(run18)
+
+
+spec19 = importlib.util.spec_from_file_location('run19', PROJECT / '_support/research-notes/run19_joint_fine_tuning.py')
+run19 = importlib.util.module_from_spec(spec19)
+with patch.dict(sys.modules, {'run5_xray': run5, 'run12_photo_adaptation': run12,
+                             'run13_balanced_clinical_kd': run13, 'run15_mil_pooling': run15,
+                             'run18_dual_representation': run18}):
+    spec19.loader.exec_module(run19)
+
+
 class Run5Tests(unittest.TestCase):
     def test_run12_real_dino_forward_and_partial_adaptation(self):
         from types import SimpleNamespace
@@ -310,6 +326,41 @@ class Run5Tests(unittest.TestCase):
                         cache, [], root, encoder, root/'global_local')
                 self.assertEqual(set(local_summary.index), set(run17.ARMS))
                 self.assertEqual(read_json(root/'global_local/completed.json')['student_fits'], 24)
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', return_value={}), \
+                     patch.object(run15, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch.object(run18, 'prepare_visual_study', side_effect=small_study), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    dual_summary, _ = run18.run_dual_representation(kd, fine, root/'clinical_kd', root/'xray_adapt',
+                        prepared, cache, [], root, encoder, root/'dual')
+                self.assertEqual(set(dual_summary.index), set(run18.ARMS))
+                self.assertEqual(read_json(root/'dual/completed.json')['classifier_retraining_fits'], 8)
+                def raw_photo_sources(photos, records, *args):
+                    paths = sorted({name for visits in records.values() for row in visits for name in row['photo_paths']})
+                    out = root/'source_photos'
+                    out.mkdir(exist_ok=True)
+                    result = {}
+                    for i, name in enumerate(paths):
+                        path = out/f'{i}.png'
+                        Image.new('RGB',(32,32),(i%256,127,255-i%256)).save(path)
+                        result[name] = str(path)
+                    return result
+                with patch.object(run15, 'read_json', side_effect=lambda p:
+                     {'image_mean': [.5]*3, 'image_std': [.5]*3} if Path(p).name == 'preprocessor_config.json' else read(p)), \
+                     patch.object(run15, 'paired_sources', side_effect=raw_photo_sources), \
+                     patch.object(run15, 'paired_photo_features', side_effect=lambda model, photos, *args: photos), \
+                     patch.object(run18, 'prepare_visual_study', side_effect=small_study), \
+                     patch.object(run19,'EPOCHS',1), \
+                     patch('transformers.AutoModel.from_pretrained', side_effect=lambda *args, **kwargs: DINOv3ViTModel(tiny_cfg)):
+                    joint_summary, _ = run19.run_joint_fine_tuning(kd,fine,root/'clinical_kd',root/'xray_adapt',
+                        prepared,cache,[],root,encoder,root/'joint_ft')
+                self.assertEqual(set(joint_summary.index),set(run19.ARMS))
+                result=read_json(root/'joint_ft/joint_ce/seed_2026/result.json')
+                self.assertGreater(result['trainable_encoder_parameters'],0)
+                self.assertGreater(result['optimizer_updates'],0)
+
+
 
 
 
@@ -395,6 +446,43 @@ class Run5Tests(unittest.TestCase):
         changed = visual.clone()
         changed[~mask] = 100.
         torch.testing.assert_close(pred,model(changed,mask)['logits'])
+
+    def test_run18_balanced_contrastive_and_view_masks(self):
+        torch.manual_seed(32)
+        z = torch.randn(4,5,requires_grad=True)
+        labels = torch.tensor([0,0,0,1])
+        proto = torch.randn(3,5,requires_grad=True)
+        loss = run18.balanced_contrastive(z,labels,proto)
+        combined = torch.nn.functional.normalize(torch.cat((z,proto)),dim=1)
+        all_labels = torch.cat((labels,torch.arange(3)))
+        expected=[]
+        for i in range(len(z)):
+            sim = combined[i]@combined.T/run18.BCL_TEMPERATURE
+            valid = torch.arange(len(combined))!=i
+            denom = sum(sim[valid & (all_labels==c)].exp().mean() for c in range(3))
+            expected.append(denom.log()-sim[valid & (all_labels==labels[i])].mean())
+        torch.testing.assert_close(loss,torch.stack(expected).mean())
+        loss.backward()
+        self.assertTrue(torch.isfinite(z.grad).all() and torch.isfinite(proto.grad).all())
+        visual = torch.randn(2,4,5)
+        visual[...,-1] = torch.tensor([[0,0,1,1],[0,1,0,0]])
+        valid = torch.tensor([[True,True,True,True],[True,True,False,False]])
+        for _ in range(20):
+            kept=run18.view_mask(visual,valid)
+            self.assertTrue((kept & ~valid).sum()==0)
+            self.assertTrue((kept & (visual[...,-1]==0)).any(1).all())
+            self.assertTrue((kept & (visual[...,-1]==1)).any(1).all())
+
+    def test_run19_differentiable_paired_packing(self):
+        photo=torch.randn(3,5,requires_grad=True)
+        xray=torch.randn(3,5,requires_grad=True)
+        visual,mask=run19.pack_modalities(photo,xray,[1,2],[2,1])
+        torch.testing.assert_close(visual[0,:, -1],torch.tensor([0.,1.,1.]))
+        torch.testing.assert_close(visual[1,:, -1],torch.tensor([0.,0.,1.]))
+        self.assertTrue(mask.all())
+        visual[...,:-1].sum().backward()
+        torch.testing.assert_close(photo.grad,torch.ones_like(photo))
+        torch.testing.assert_close(xray.grad,torch.ones_like(xray))
 
     def test_run6_modalities_and_padding(self):
         torch.manual_seed(7)
